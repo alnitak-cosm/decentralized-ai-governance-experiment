@@ -1,6 +1,6 @@
 # From centralized control to an interconnected network: a dialectical experiment with three language models on AI governance
 
-*Alan Christopher Cornejo Guzmán · Stuttgart, Germany · 26 November 2026 · Preprint*
+*AC · 26 November 2026 · Preprint*
 
 ## Abstract
 
