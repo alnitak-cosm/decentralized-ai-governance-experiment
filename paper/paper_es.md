@@ -1,6 +1,6 @@
 # Del control centralizado a la red interconectada: un experimento dialéctico con tres modelos de lenguaje sobre la gobernanza de la IA
 
-*Alan Christopher Cornejo Guzmán · Stuttgart, Alemania · 26 de noviembre de 2026 · Preprint*
+*AC · 26 de noviembre de 2026 · Preprint*
 
 ## Resumen
 
