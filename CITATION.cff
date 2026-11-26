@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use or cite this work, please cite it as below."
+title: "From centralized control to an interconnected network: a dialectical experiment with three language models on AI governance"
+type: dataset
+authors:
+  - family-names: "Cornejo Guzmán"
+    given-names: "Alan Christopher"
+date-released: 2026-11-26
+license: CC-BY-4.0
+repository-code: "https://github.com/alnitak-cosm/decentralized-ai-governance-experiment"
+keywords:
+  - AI governance
+  - decentralization
+  - open weights
+  - risk management
+  - N-1 criterion
+  - epistemic concentration
+  - LLM bias
+abstract: >-
+  The same Socratic protocol was applied to Claude Opus 5.5, Gemini and DeepSeek.
+  All three began from the same position and ended by recognizing the same risk:
+  concentrating control of AI in a small group is a greater risk than the
+  distributed risk it claims to prevent. An incognito replication with Claude
+  reached the same conclusion. The paper proposes decentralized but strongly
+  interconnected models, inspired by interconnected electrical systems.
