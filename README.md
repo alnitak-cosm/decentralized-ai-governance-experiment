@@ -4,6 +4,8 @@
 
 AC · November 2026 · Preprint
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24572099.svg)](https://doi.org/10.5281/zenodo.24572099)
+
 ---
 
 ## Abstract
@@ -55,7 +57,7 @@ Gobernanza de la IA · descentralización · pesos abiertos · gestión de riesg
 
 ## How to cite / Cómo citar
 
-Cornejo Guzmán, A. C. (2026). *From centralized control to an interconnected network: a dialectical experiment with three language models on AI governance* [Preprint]. GitHub: https://github.com/alnitak-cosm/decentralized-ai-governance-experiment
+ A. C. (2026). *From centralized control to an interconnected network: a dialectical experiment with three language models on AI governance* [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.24572099
 
 See also [`CITATION.cff`](CITATION.cff).
 
