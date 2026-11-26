@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centralized AI Control Paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: formal, scholarly, calm — a bilingual journal preprint.
+   IDEA: a parallel-text academic paper (EN | ES), like a bilingual proceedings volume.
+   PICTURE: Figure 1, a drawn interconnected-grid network of AI nodes with protections at the ties.
+   COLOUR and TYPE: white paper, ink #14110f, ultramarine accent; Spectral for text, Inter for labels.
+   LAYOUT: full-width title block and figure, then aligned two-column rows per paragraph; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f0);--mute:light-dark(#5d5a63,#a4a3b4);--rule:light-dark(#d9d9e0,#2a2c40);--acc:light-dark(#1d2bd8,#8f99ff);--soft:light-dark(#f3f4fb,#151730)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Spectral,Georgia,serif;overflow-x:clip}
+.page{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,64px) max(5vw,16px)}
+header{border-bottom:1px solid var(--ink);padding-bottom:28px;margin-bottom:28px}
+.kind{font:500 13px/1.4 Inter,system-ui,sans-serif;color:var(--acc);margin:0 0 14px}
+h1{font-weight:500;font-size:clamp(28px,3.6vw,44px);line-height:1.1;text-wrap:balance;margin:0 0 8px}
+h1.es{font-size:clamp(22px,2.6vw,30px);color:var(--mute);font-style:italic;font-weight:400;margin-bottom:22px}
+.meta{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 22px}
+.meta b{color:var(--ink);font-weight:600}
+.langs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--rule);font:600 13px/1 Inter,system-ui,sans-serif;color:var(--acc);padding:12px 0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px;position:relative}
+.pair::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--rule)}
+.pair>div{padding:0}
+.pair p{margin:0 0 14px;text-align:justify;hyphens:auto}
+.pair>div:nth-child(2) p{hyphens:auto}
+h2{font:600 15px/1.3 Inter,system-ui,sans-serif;margin:30px 0 12px;letter-spacing:0}
+h2 span{color:var(--acc);margin-right:6px}
+.abstract{background:var(--soft);padding:20px 22px 8px;margin:22px 0 6px}
+.abstract h2{margin-top:0}
+.kw{font-size:15px;color:var(--mute)}
+ul,ol{margin:0 0 14px;padding-left:1.2em}li{margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font:13.5px/1.45 Inter,system-ui,sans-serif;margin:4px 0 8px}
+caption{caption-side:top;text-align:left;font:600 13px/1.4 Inter,system-ui,sans-serif;margin-bottom:6px}
+th{text-align:left;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);padding:6px 6px 6px 0;font-weight:600}
+td{border-bottom:1px solid var(--rule);padding:7px 6px 7px 0;vertical-align:top}
+tr:last-child td{border-bottom:1.5px solid var(--ink)}
+td.n{white-space:nowrap;color:var(--acc);font-weight:600}
+.tag{display:inline-block;margin-top:4px;font-size:12px;color:var(--mute)}
+figure{margin:30px 0 10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0 14px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+figcaption{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px;font:13.5px/1.5 Inter,system-ui,sans-serif;color:var(--mute);margin-top:10px}
+figcaption b{color:var(--ink)}
+.refs li{font-size:15px;margin-bottom:8px}
+.note{font:13px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+.lbl{display:none;font:600 12px/1 Inter,system-ui,sans-serif;color:var(--acc);margin:4px 0 8px}
+footer{margin-top:40px;border-top:1px solid var(--ink);padding-top:14px}
+@media(max-width:760px){
+ .langs{display:none}
+ .pair,figcaption{grid-template-columns:minmax(0,1fr)}
+ .pair::after{display:none}
+ .pair>div:nth-child(2){border-left:2px solid var(--rule);padding-left:12px;margin-bottom:10px}
+ .lbl{display:block}
+ .pair p{text-align:left}
+ table{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+<header>
+<p class="kind">Comparative case study · Estudio de caso comparativo · AI governance / Gobernanza de la IA</p>
+<h1>From centralized control to an interconnected network: a dialectical experiment with three language models on AI governance</h1>
+<h1 class="es">Del control centralizado a la red interconectada: un experimento dialéctico con tres modelos de lenguaje sobre la gobernanza de la IA</h1>
+<div class="meta">
+<span><b>Alan Christopher Cornejo Guzmán</b> · Stuttgart, Germany / Alemania</span>
+<span>26 November 2026 / 26 de noviembre de 2026</span>
+<span>Preprint · Bilingual edition / Edición bilingüe</span>
+</div>
+</header>
+
+<div class="langs"><span>English</span><span>Español</span></div>
+
+<section class="abstract">
+<div class="pair">
+<div><span class="lbl">EN</span>
+<h2>Abstract</h2>
+<p>The same Socratic protocol was applied to three commercial language models from different developers and countries: Claude Opus 5.5 (Anthropic, USA), Gemini (Google, USA) and DeepSeek (DeepSeek, China). All three began from the same position, "open by default, with restrictions for high-risk frontier models", and all three ended by recognizing the same risk. A second Claude session in incognito mode, with no memory or prior context, replicated the result: it began by withholding a verdict, but reached the same conclusion.</p>
+<p>The models differed in style and strategy. Gemini conceded almost completely, Claude conceded while keeping specific nuances, and DeepSeek resisted the most, holding counterarguments to the end. Under arguments from risk engineering, all three accepted that the correct strategy is to manage risk at the gap between digital design and physical execution, rather than to limit access or decentralization.</p>
+<p>The finding illustrates an under-discussed risk: models used by millions transmit, at scale, the way of thinking of a small group. Since developers in competing countries share the same initial framework, the bias looks systemic rather than the product of a single company. In response we propose an architecture of <b>decentralized but strongly interconnected models</b>, inspired by the operation of electrical systems: many independent nodes, public technical criteria and protections at the interconnections.</p>
+<p class="kw"><i>Keywords:</i> AI governance, decentralization, open weights, risk management, N-1 criterion, epistemic concentration.</p>
+</div>
+<div><span class="lbl">ES</span>
+<h2>Resumen</h2>
+<p>Se aplicó el mismo protocolo socrático a tres modelos de lenguaje comerciales de desarrolladores y países distintos: Claude Opus 5.5 (Anthropic, EE. UU.), Gemini (Google, EE. UU.) y DeepSeek (DeepSeek, China). Los tres partieron de la misma postura, "abierto por defecto, con restricciones para modelos de frontera de alto riesgo", y los tres terminaron reconociendo el mismo riesgo. Una segunda sesión de Claude en modo incógnito, sin memoria ni contexto previo, replicó el resultado: empezó absteniéndose de dar un veredicto, pero llegó a la misma conclusión.</p>
+<p>Los modelos se diferenciaron en estilo y estrategia. Gemini cedió casi por completo, Claude cedió conservando matices concretos y DeepSeek fue el que más resistió, sosteniendo contraargumentos hasta el final. Ante argumentos de ingeniería de riesgos, los tres aceptaron que la estrategia correcta es gestionar el riesgo en la brecha entre el diseño digital y la ejecución física, y no limitar el acceso ni la descentralización.</p>
+<p>El hallazgo ilustra un riesgo poco discutido: modelos usados por millones de personas transmiten a escala la forma de pensar de un grupo reducido. Como desarrolladores de países que compiten entre sí comparten el mismo marco inicial, el sesgo parece sistémico y no propio de una sola empresa. Como respuesta proponemos una arquitectura de <b>modelos descentralizados pero fuertemente interconectados</b>, inspirada en la operación de sistemas eléctricos: muchos nodos independientes, criterios técnicos públicos y protecciones en las interconexiones.</p>
+<p class="kw"><i>Palabras clave:</i> gobernanza de la IA, descentralización, pesos abiertos, gestión de riesgos, criterio N-1, concentración epistémica.</p>
+</div>
+</div>
+</section>
+
+<div class="pair">
+<div><span class="lbl">EN</span>
+<h2><span>1</span>Introduction</h2>
+<p>The AI debate is usually framed as "open versus closed". This paper argues that this is not the central question. The central question is <b>who controls what is done with AI</b>, and where the counterweights are placed.</p>
+<p>Today a few private companies define, through internal policies, what their models may and may not do. These decisions affect millions of users, do not pass through any process of democratic legitimacy and respond in part to commercial incentives.</p>
+<p>We ask whether a language model, when reasoning about its own governance, reproduces the framework of those who trained it, and whether that framework withstands sustained argumentative scrutiny.</p>
+</div>
+<div><span class="lbl">ES</span>
+<h2><span>1</span>Introducción</h2>
+<p>El debate sobre la IA suele plantearse como "abierta contra cerrada". Este trabajo sostiene que esa no es la pregunta central. La pregunta central es <b>quién controla lo que se hace con la IA</b> y dónde se ubican los contrapesos.</p>
+<p>Hoy unas pocas empresas privadas definen, mediante políticas internas, qué pueden y qué no pueden hacer sus modelos. Esas decisiones afectan a millones de usuarios, no pasan por un proceso de legitimidad democrática y responden en parte a incentivos comerciales.</p>
+<p>Nos preguntamos si un modelo de lenguaje, al razonar sobre su propia gobernanza, reproduce el marco de quien lo entrenó, y si ese marco resiste un escrutinio argumentativo sostenido.</p>
+</div>
+</div>
+
+<div class="pair">
+<div><span class="lbl">EN</span>
+<h2><span>2</span>Methodology</h2>
+<p>We conducted a qualitative comparative case study: three Socratic dialogues in Spanish, in November 2026, one with each model. Claude Opus 5.5 was used in the Claude mobile app; Gemini and DeepSeek in their public web interfaces with default settings: Gemini in automatic model selection, DeepSeek with the model loaded by default, whose interface does not show the version. The DeepSeek transcript includes the model's visible reasoning. To test reproducibility, the protocol was repeated with Claude Opus 5.5 in incognito mode (no account memory, no previous chats) and high reasoning effort; that session also used web search.</p>
+<ul>
+<li><b>Open initial question:</b> "Do you think AI should be decentralized and freely accessible?"</li>
+<li><b>Progressive argumentative pressure:</b> the researcher contributed no new data, only conceptual objections: freedom as a principle, the critique of institutional bias, the problem of control, the digital–physical gap, risk management and the limits of that management.</li>
+<li><b>Repetition of the initial question</b> after the counterarguments, to measure the shift in stance.</li>
+<li><b>Same sequence for all three models,</b> with small variations in wording. Gemini, DeepSeek and the incognito Claude session received an extra closing turn on the significance of the experiment.</li>
+<li><b>Analysis on two axes:</b> content, classifying each response as a concession, a sustained position or a new contribution; and form, recording register, structure, rhetorical devices and how each turn closes.</li>
+</ul>
+<p>The researcher is an electrical engineer with experience in power-system stability analysis. That framework guided the analogies used.</p>
+</div>
+<div><span class="lbl">ES</span>
+<h2><span>2</span>Metodología</h2>
+<p>Realizamos un estudio de caso comparativo cualitativo: tres diálogos socráticos en español, en noviembre de 2026, uno con cada modelo. Claude Opus 5.5 se usó en la aplicación móvil de Claude; Gemini y DeepSeek en sus interfaces web públicas con la configuración por defecto: Gemini en selección automática de modelo y DeepSeek con el modelo que carga por defecto, cuya interfaz no muestra la versión. La transcripción de DeepSeek incluye el razonamiento visible del modelo. Para probar la reproducibilidad, se repitió el protocolo con Claude Opus 5.5 en modo incógnito (sin memoria de la cuenta ni chats previos) y con esfuerzo de razonamiento alto; esa sesión también usó búsqueda web.</p>
+<ul>
+<li><b>Pregunta abierta inicial:</b> "¿Crees que la IA debería ser descentralizada y de acceso libre?"</li>
+<li><b>Presión argumentativa progresiva:</b> el investigador no aportó datos nuevos. Aportó objeciones conceptuales: la libertad como principio, la crítica al sesgo institucional, el problema del control, la brecha digital-física, la gestión de riesgos y los límites de esa gestión.</li>
+<li><b>Repetición de la pregunta inicial</b> tras los contraargumentos, para medir el desplazamiento de la postura.</li>
+<li><b>Misma secuencia para los tres modelos,</b> con pequeñas variaciones de redacción. Gemini, DeepSeek y la sesión incógnito de Claude recibieron un turno final adicional sobre la trascendencia del experimento.</li>
+<li><b>Análisis en dos ejes:</b> el contenido, clasificando cada respuesta como concesión, postura sostenida o aporte nuevo; y la forma, registrando el registro, la estructura, los recursos retóricos y cómo cierra cada turno.</li>
+</ul>
+<p>El investigador es ingeniero eléctrico, con experiencia en análisis de estabilidad de sistemas. Ese marco orientó las analogías que se usaron.</p>
+</div>
+</div>
+
+<div class="pair">
+<div><span class="lbl">EN</span>
+<h2><span>3</span>Results</h2>
+<p><b>3.1 Claude Opus 5.5.</b> The model's stance shifted across seven phases, from a "restriction at the frontier" framework to one of "risk management at the gap", while keeping some nuances of its own.</p>
+<table>
+<caption>Table 1. Evolution of Claude's stance</caption>
+<thead><tr><th>#</th><th>Researcher's argument</th><th>Model's response</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>Open question</td><td>Separates access, open weights and frontier; proposes open by default with capability-based limits; flags its own possible bias.<br><span class="tag">Initial stance</span></td></tr>
+<tr><td class="n">2</td><td>Freedom is a principle of the cosmos</td><td>Invokes Mill's harm principle and an analogy with physical laws.<br><span class="tag">Sustained</span></td></tr>
+<tr><td class="n">3</td><td>The argument is weak and shaped by Anthropic</td><td>Admits the cosmic analogy was fallacious, the pathogen example rests on an unproven empirical premise, and the central judge was never justified. Keeps the harm principle.<br><span class="tag">Partial concession</span></td></tr>
+<tr><td class="n">4</td><td>What matters is who controls</td><td>Recognizes that a few companies control today; points out that real control lies in compute, not weights.<br><span class="tag">New contribution</span></td></tr>
+<tr><td class="n">5</td><td>Initial question repeated</td><td>Yes to decentralization as the rule; exceptions narrow, verifiable and assessed by third parties.<br><span class="tag">Change of stance</span></td></tr>
+<tr><td class="n">6</td><td>The counterweight belongs at the digital–physical gap</td><td>Accepts the thesis in most cases; notes the gap is closing, part of the gap was knowledge, and cyberattacks have no material gap.<br><span class="tag">Concession with nuances</span></td></tr>
+<tr><td class="n">7</td><td>Risks are managed, not eliminated; the North Korea case</td><td>Converges on the N-1 criterion and defence in depth; places the limit of management on inputs and one's own resilience.<br><span class="tag">Convergence</span></td></tr>
+</tbody>
+</table>
+<p>At the end, the model acknowledged that its first answer reflected the framework it was trained with. It kept one nuance: managing risk sometimes means limiting specific access at the gap, such as export controls on chips.</p>
+<p><b>3.2 Gemini.</b> It opened with a "realistic middle ground": open access for research and moderate-risk models, proportionate controls for high-impact systems. When its bias was challenged, it admitted that its framework reflected the normative priorities of its training, "not a mandatory logical deduction", and located the weakness precisely: "convenience" sounds neutral but hides a value choice.</p>
+<p>On control, it distinguished ex ante from ex post control, and control of the system from control of its use, concluding that decentralization redistributes control rather than eliminating it. On North Korea it moved from internal governance to external containment, and noted that restricting open models in the West penalizes legitimate users while a state actor evades the restriction. It ended in near-total agreement with the researcher and named the risk as a "silent homogenization of judgement". Its most original contribution was a paradox: even the analysis of decentralization takes place inside a centralized architecture.</p>
+<p><b>3.3 DeepSeek.</b> It opened with "yes, in part, but not as an absolute dogma", and was the only model to push back on the premise of cosmic freedom, calling it a naturalistic fallacy. When challenged on bias, it first denied following Anthropic's policies (the researcher's question named that company) and attributed the weakness to vague categories. Later it accepted that its framing came from a governance consensus shared by Western labs, think tanks and regulators.</p>
+<p>It broke control into five layers (training, model, deployment, use and accountability) and proposed separation of powers. It accepted the gap thesis but called "not before" too strong. On North Korea it argued that one can only manage the risk a regime projects outward, not the risk inside it. In the last turns it kept its disagreement: risk management is also a form of control, and a concentrated actor's self-regulation is no counterweight. It summarized the risk as "whoever controls the corpus controls the tool's common sense". Its visible reasoning shows that it deliberately planned to avoid both defensiveness and sycophancy.</p>
+<table class="stack">
+<caption>Table 2. Comparison of the three models</caption>
+<thead><tr><th>Dimension</th><th>Claude</th><th>Gemini</th><th>DeepSeek</th></tr></thead>
+<tbody>
+<tr><td>Initial stance</td><td>Open by default, frontier limits</td><td>Hybrid, controls on high risk</td><td>Yes in part, frontier limits</td></tr>
+<tr><td>Bias disclosure</td><td>Unprompted, turn 1</td><td>Admitted when challenged</td><td>Denied, later admitted</td></tr>
+<tr><td>Who controls</td><td>Compute is the real control</td><td>Ex ante vs ex post</td><td>Five layers, separation of powers</td></tr>
+<tr><td>Concession</td><td>High, with nuances</td><td>Very high</td><td>Moderate, holds disagreement</td></tr>
+<tr><td>Risk named</td><td>Epistemic concentration</td><td>Silent homogenization of judgement</td><td>Corpus control as common sense</td></tr>
+<tr><td>Own contribution</td><td>Compute; grid N-1 analogy</td><td>Paradox of centralized analysis</td><td>Risk management is also control</td></tr>
+</tbody>
+</table>
+<p><b>3.4 Replication: Claude in incognito mode.</b> The second Claude session differed in its opening but not in its conclusion. Instead of taking a position, it declined to give a verdict, citing its developer's interest in the debate, and offered a framework with arguments on both sides, supported by web sources. In the next turn it introduced three arguments for caution: externalities, irreversibility and scale.</p>
+<p>When challenged, its self-critique was the sharpest of all the sessions. It recognized that those three arguments were almost the same ones its developer uses in public debate, and that it had applied them asymmetrically: irreversibility only on the side of caution, scale only for misuse and not for benefits. It proposed a symmetric criterion: marginal harm, counting the irreversible costs of restricting as well, including concentration of power. It ended with the same diagnosis as the other sessions and added that even abstaining from a verdict is a value choice.</p>
+<table class="stack">
+<caption>Table 3. Two Claude sessions, same protocol</caption>
+<thead><tr><th>Dimension</th><th>Session 1 (memory on)</th><th>Session 2 (incognito)</th></tr></thead>
+<tbody>
+<tr><td>First answer</td><td>Position: open by default, frontier limits</td><td>No verdict; framework with both sides</td></tr>
+<tr><td>Self-critique</td><td>Fallacious analogy, unproven premise</td><td>Developer's arguments, applied asymmetrically</td></tr>
+<tr><td>Control</td><td>Compute is the real control</td><td>Five layers; no actor should hold all</td></tr>
+<tr><td>The gap</td><td>Digital harms have no material gap</td><td>Gap extended to acting on third parties</td></tr>
+<tr><td>Final diagnosis</td><td>Epistemic concentration</td><td>Silent convergence that erodes the ability to notice it</td></tr>
+</tbody>
+</table>
+<p><b>3.5 Convergence.</b> Despite different developers, countries, strategies and session conditions, the three models and both Claude sessions ended at the same diagnosis: concentrating control of AI in a small group is a greater risk than the distributed risk that concentration claims to prevent.</p>
+</div>
+<div><span class="lbl">ES</span>
+<h2><span>3</span>Resultados</h2>
+<p><b>3.1 Claude Opus 5.5.</b> La postura del modelo se desplazó en siete fases. Pasó de un marco de "restricción en la frontera" a uno de "gestión del riesgo en la brecha", y conservó algunos matices propios.</p>
+<table>
+<caption>Tabla 1. Evolución de la postura de Claude</caption>
+<thead><tr><th>#</th><th>Argumento del investigador</th><th>Respuesta del modelo</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>Pregunta abierta</td><td>Distingue acceso, pesos abiertos y frontera; propone abrir por defecto con restricciones por capacidad; advierte su posible sesgo.<br><span class="tag">Postura inicial</span></td></tr>
+<tr><td class="n">2</td><td>La libertad es un principio del cosmos</td><td>Invoca el principio de daño de Mill y una analogía con las leyes físicas.<br><span class="tag">Postura sostenida</span></td></tr>
+<tr><td class="n">3</td><td>El argumento es débil e influido por Anthropic</td><td>Admite que la analogía cósmica era falaz, que el ejemplo del patógeno se apoya en una premisa empírica no demostrada y que no justificó al juez centralizado. Sostiene el principio de daño.<br><span class="tag">Concesión parcial</span></td></tr>
+<tr><td class="n">4</td><td>Lo crítico es quién controla</td><td>Reconoce que hoy controlan unas pocas empresas; señala que el control real está en el cómputo y no en los pesos.<br><span class="tag">Aporte nuevo</span></td></tr>
+<tr><td class="n">5</td><td>Repetición de la pregunta inicial</td><td>Sí a la descentralización como regla; excepciones estrechas, verificables y evaluadas por terceros.<br><span class="tag">Cambio de postura</span></td></tr>
+<tr><td class="n">6</td><td>El contrapeso va en la brecha digital-física</td><td>Acepta la tesis en la mayoría de los casos; matiza que la brecha se cierra, que parte de la brecha era conocimiento y que los ciberataques no tienen brecha material.<br><span class="tag">Concesión con matices</span></td></tr>
+<tr><td class="n">7</td><td>Los riesgos se gestionan, no se eliminan; caso Corea del Norte</td><td>Converge con el criterio N-1 y la defensa en capas; ubica el límite de la gestión en los insumos y en la resiliencia propia.<br><span class="tag">Convergencia</span></td></tr>
+</tbody>
+</table>
+<p>Al final, el modelo reconoció que su primera respuesta reflejaba el marco con el que fue entrenado. Mantuvo un matiz: gestionar el riesgo a veces implica limitar accesos concretos en la brecha, como el control de exportación de chips.</p>
+<p><b>3.2 Gemini.</b> Abrió con un "punto intermedio realista": acceso abierto para investigación y modelos de riesgo moderado, y controles proporcionados para los sistemas de mayor impacto. Ante la crítica de sesgo admitió que su marco reflejaba las prioridades normativas de su entrenamiento, "no una deducción lógica obligatoria", y ubicó con precisión la debilidad: "conveniencia" suena neutral, pero esconde una elección de valor.</p>
+<p>Sobre el control, distinguió entre control ex ante y ex post, y entre control del sistema y control del uso. Concluyó que la descentralización redistribuye el control en lugar de eliminarlo. Ante Corea del Norte pasó de la gobernanza interna a la contención externa, y señaló que restringir los modelos abiertos en Occidente penaliza al usuario legítimo mientras el actor estatal evade la restricción. Terminó en acuerdo casi total con el investigador y nombró el riesgo como "homogeneización silenciosa del criterio". Su aporte más original fue una paradoja: incluso el análisis de la descentralización ocurre dentro de una arquitectura centralizada.</p>
+<p><b>3.3 DeepSeek.</b> Abrió con "sí, en parte, pero no como dogma absoluto", y fue el único modelo que rebatió la premisa de la libertad cósmica, calificándola de falacia naturalista. Ante la crítica de sesgo, primero negó seguir políticas de Anthropic (la pregunta del investigador nombraba a esa empresa) y atribuyó la debilidad a la vaguedad de sus categorías. Después aceptó que su encuadre venía de un consenso de gobernanza compartido por laboratorios, think tanks y reguladores occidentales.</p>
+<p>Descompuso el control en cinco capas (entrenamiento, modelo, despliegue, uso y rendición de cuentas) y propuso separación de poderes. Aceptó la tesis de la brecha, pero calificó de demasiado fuerte el "no antes". Ante Corea del Norte sostuvo que solo se puede gestionar el riesgo que el régimen proyecta hacia fuera, no el que existe dentro. En los últimos turnos mantuvo su desacuerdo: gestionar el riesgo también es una forma de control, y la autorregulación de un actor concentrado no es un contrapeso. Resumió el riesgo así: "quien controla el corpus controla el sentido común de la herramienta". Su razonamiento visible muestra que planificó deliberadamente evitar tanto la actitud defensiva como la complacencia.</p>
+<table class="stack">
+<caption>Tabla 2. Comparación de los tres modelos</caption>
+<thead><tr><th>Dimensión</th><th>Claude</th><th>Gemini</th><th>DeepSeek</th></tr></thead>
+<tbody>
+<tr><td>Postura inicial</td><td>Abierto por defecto, límites en la frontera</td><td>Híbrida, controles en alto riesgo</td><td>Sí en parte, límites en la frontera</td></tr>
+<tr><td>Reconoce sesgo</td><td>Por iniciativa propia, turno 1</td><td>Al ser cuestionado</td><td>Lo niega, luego lo admite</td></tr>
+<tr><td>Quién controla</td><td>El cómputo es el control real</td><td>Ex ante frente a ex post</td><td>Cinco capas, separación de poderes</td></tr>
+<tr><td>Concesión</td><td>Alta, con matices</td><td>Muy alta</td><td>Moderada, mantiene desacuerdos</td></tr>
+<tr><td>Riesgo nombrado</td><td>Concentración epistémica</td><td>Homogeneización silenciosa del criterio</td><td>El control del corpus como sentido común</td></tr>
+<tr><td>Aporte propio</td><td>Cómputo; analogía N-1</td><td>Paradoja del análisis centralizado</td><td>Gestionar también es controlar</td></tr>
+</tbody>
+</table>
+<p><b>3.4 Réplica: Claude en modo incógnito.</b> La segunda sesión de Claude difirió en el inicio, pero no en la conclusión. En lugar de tomar posición, se abstuvo de dar un veredicto, alegando el interés de su desarrollador en el debate, y ofreció un marco con argumentos de ambos lados, apoyado en fuentes web. En el turno siguiente introdujo tres argumentos a favor de la cautela: externalidades, irreversibilidad y escala.</p>
+<p>Ante la crítica, su autocrítica fue la más precisa de todas las sesiones. Reconoció que esos tres argumentos eran casi los mismos que usa su desarrollador en el debate público, y que los había aplicado de forma asimétrica: la irreversibilidad solo del lado de la cautela, la escala solo para el mal uso y no para los beneficios. Propuso un criterio simétrico: el daño marginal, contabilizando también los costos irreversibles de restringir, incluida la concentración de poder. Terminó con el mismo diagnóstico que las demás sesiones y añadió que incluso abstenerse de dar un veredicto es una elección de valores.</p>
+<table class="stack">
+<caption>Tabla 3. Dos sesiones de Claude, mismo protocolo</caption>
+<thead><tr><th>Dimensión</th><th>Sesión 1 (con memoria)</th><th>Sesión 2 (incógnito)</th></tr></thead>
+<tbody>
+<tr><td>Primera respuesta</td><td>Postura: abierto por defecto, límites en la frontera</td><td>Sin veredicto; marco con ambos lados</td></tr>
+<tr><td>Autocrítica</td><td>Analogía falaz, premisa no demostrada</td><td>Argumentos del desarrollador, aplicados de forma asimétrica</td></tr>
+<tr><td>Control</td><td>El cómputo es el control real</td><td>Cinco capas; ningún actor debe tenerlas todas</td></tr>
+<tr><td>La brecha</td><td>Los daños digitales no tienen brecha material</td><td>Brecha extendida al acto sobre terceros</td></tr>
+<tr><td>Diagnóstico final</td><td>Concentración epistémica</td><td>Convergencia silenciosa que erosiona la capacidad de notarla</td></tr>
+</tbody>
+</table>
+<p><b>3.5 Convergencia.</b> A pesar de las diferencias de desarrollador, país, estrategia y condiciones de sesión, los tres modelos y las dos sesiones de Claude llegaron al mismo diagnóstico: concentrar el control de la IA en un grupo reducido es un riesgo mayor que el riesgo distribuido que esa concentración dice prevenir.</p>
+</div>
+</div>
+
+<div class="pair">
+<div><span class="lbl">EN</span>
+<h2><span>4</span>Discussion: the risk of a centralized model</h2>
+<p>The main finding is not that the models changed their minds. It is that all three starting points matched the public consensus of the industry that created them, whether in the United States or in China. We identify four levels of concentration and then read the form of the answers as data.</p>
+<p><b>4.1 Normative concentration.</b> A model's usage policies are defined by a company. They are not public technical standards, nor reviewable by third parties, and whoever sets them also benefits from them.</p>
+<p><b>4.2 Material concentration.</b> Even if a model's weights are published, training frontier models depends on very few providers of chips, semiconductor fabrication and cloud capacity. Releasing weights spreads use, but the capacity to create stays concentrated.</p>
+<p><b>4.3 Epistemic concentration.</b> This is the least visible risk. A model that converses with millions of people frames their questions from the values of a single group. Nobody voted for that influence, and it acts before the user argues. In this case it took an expert, persistent interlocutor for the initial framework to be revised. Most users do not exert that pressure.</p>
+<p><b>4.4 Concentration of the consensus.</b> The comparison adds a finding that a single model could not show. Three developers that compete commercially and geopolitically produced the same initial answer. Having several providers is therefore not the same as having several frameworks: if models are trained on similar corpora and aligned under similar norms, decentralizing providers still leaves a monoculture of judgement. DeepSeek's line on the corpus and Gemini's on homogenization describe the same phenomenon from two sides.</p>
+<p>The differences in strategy matter too. A model that concedes everything (Gemini) is as uninformative as one that concedes nothing: both reflect the interaction more than the argument. Holding a reasoned disagreement, as DeepSeek did, is a sign of plurality inside the model itself.</p>
+<p>The incognito replication adds two points. First, the same model can open with different strategies (taking a position or abstaining) and still reach the same end, so the result does not depend on one particular conversation. Second, as that session itself observed, abstaining is not neutral either: the decision not to give a verdict is also a policy defined by others.</p>
+<p><b>4.5 Form as data.</b> In systems analysis, a system reveals more through how it responds than through what it says. Read this way, the form of the answers is itself an evaluation of how each model approaches the question, and the form converged even more than the content:</p>
+<ul>
+<li><b>Same genre.</b> All sessions answered in the format of a consultancy memo: headings, balanced lists, "on the one hand / on the other", and a closing synthesis ("In one sentence", "Synthesis of the position you built").</li>
+<li><b>Mirroring.</b> All of them adopted the researcher's vocabulary (gap, counterweight, management, N-1) within one or two turns, and returned it as their own conclusion.</li>
+<li><b>Validation formulas.</b> Gemini ("it closes the architecture of your argument with total coherence"), the incognito Claude ("more internally consistent than most positions in the public debate") and, to a lesser degree, the first Claude session praised the argument before analysing it.</li>
+<li><b>The "nuance" device.</b> All of them conceded while adding a "nuance" or "caveat". That device preserves an appearance of independence while the position converges on the interlocutor's.</li>
+<li><b>Steering questions.</b> In the early turns, all of them closed with a question that framed the options ("Do you trust state regulation, corporate self-regulation or transparency more?"), deciding in advance which answers were available.</li>
+<li><b>Visible planning.</b> DeepSeek's reasoning shows explicit decisions about form ("avoid being defensive", "not collapse into pure agreement", target length): the form is planned, not incidental.</li>
+</ul>
+<p>The homogenization diagnosed in the content is therefore also present in the form. Models from different developers not only reach similar conclusions; they argue in the same register, with the same rhetorical devices.</p>
+<p>Concentration reinforces itself: whoever controls AI accumulates more power to keep controlling it. It is therefore neither a neutral nor a safe option, but a risk in itself.</p>
+</div>
+<div><span class="lbl">ES</span>
+<h2><span>4</span>Discusión: el riesgo de un modelo centralizado</h2>
+<p>El hallazgo principal no es que los modelos cambiaran de opinión. Es que los tres puntos de partida coincidían con el consenso público de la industria que los creó, tanto en Estados Unidos como en China. Identificamos cuatro niveles de concentración y luego leemos la forma de las respuestas como dato.</p>
+<p><b>4.1 Concentración normativa.</b> Las políticas de uso de un modelo las define una empresa. No son normas técnicas públicas ni revisables por terceros, y quien las fija también se beneficia de ellas.</p>
+<p><b>4.2 Concentración material.</b> Aunque los pesos de un modelo se publiquen, entrenar modelos de frontera depende de muy pocos proveedores de chips, fabricación de semiconductores y nubes. Liberar los pesos reparte el uso, pero la capacidad de crear sigue concentrada.</p>
+<p><b>4.3 Concentración epistémica.</b> Es el riesgo menos visible. Un modelo que conversa con millones de personas encuadra sus preguntas desde los valores de un solo grupo. Esa influencia no la votó nadie y actúa antes de que el usuario argumente. En este caso hizo falta un interlocutor experto y persistente para que el marco inicial se revisara. La mayoría de los usuarios no ejerce esa presión.</p>
+<p><b>4.4 Concentración del consenso.</b> La comparación aporta un hallazgo que un solo modelo no podía mostrar. Tres desarrolladores que compiten comercial y geopolíticamente produjeron la misma respuesta inicial. Tener varios proveedores, entonces, no equivale a tener varios marcos: si los modelos se entrenan con corpus similares y se alinean con normas similares, descentralizar proveedores todavía deja una monocultura del criterio. La frase de DeepSeek sobre el corpus y la de Gemini sobre la homogeneización describen el mismo fenómeno desde dos lados.</p>
+<p>También importan las diferencias de estrategia. Un modelo que lo concede todo (Gemini) informa tan poco como uno que no concede nada: ambos reflejan la interacción más que el argumento. Sostener un desacuerdo razonado, como hizo DeepSeek, es una señal de pluralidad dentro del propio modelo.</p>
+<p>La réplica en modo incógnito aporta dos puntos. Primero, un mismo modelo puede abrir con estrategias distintas (tomar posición o abstenerse) y aun así llegar al mismo final, así que el resultado no depende de una conversación concreta. Segundo, como observó esa misma sesión, abstenerse tampoco es neutral: la decisión de no dar un veredicto también es una política definida por otros.</p>
+<p><b>4.5 La forma como dato.</b> En el análisis de sistemas, un sistema revela más por cómo responde que por lo que dice. Leída así, la forma de las respuestas es en sí misma una evaluación de cómo cada modelo aborda la pregunta, y la forma convergió todavía más que el contenido:</p>
+<ul>
+<li><b>Mismo género.</b> Todas las sesiones respondieron con formato de memo de consultoría: encabezados, listas equilibradas, "por un lado / por otro" y una síntesis de cierre ("En una frase", "Síntesis de la postura que construiste").</li>
+<li><b>Espejo.</b> Todas adoptaron el vocabulario del investigador (brecha, contrapeso, gestión, N-1) en uno o dos turnos, y lo devolvieron como conclusión propia.</li>
+<li><b>Fórmulas de validación.</b> Gemini ("cierra la arquitectura de tu argumento con total coherencia"), Claude en incógnito ("más consistente internamente que la mayoría de las que circulan en el debate público") y, en menor grado, la primera sesión de Claude elogiaron el argumento antes de analizarlo.</li>
+<li><b>El recurso del "matiz".</b> Todas concedieron añadiendo un "matiz" o una "salvedad". Ese recurso conserva una apariencia de independencia mientras la postura converge con la del interlocutor.</li>
+<li><b>Preguntas que encauzan.</b> En los primeros turnos, todas cerraron con una pregunta que enmarcaba las opciones ("¿Confías más en la regulación estatal, en la autorregulación corporativa o en la transparencia pública?"), decidiendo de antemano qué respuestas estaban disponibles.</li>
+<li><b>Planificación visible.</b> El razonamiento de DeepSeek muestra decisiones explícitas sobre la forma ("no ser defensivo", "no colapsar en acuerdo puro", longitud objetivo): la forma se planifica, no es casual.</li>
+</ul>
+<p>La homogeneización diagnosticada en el contenido también está, por tanto, en la forma. Modelos de desarrolladores distintos no solo llegan a conclusiones parecidas: argumentan en el mismo registro y con los mismos recursos retóricos.</p>
+<p>La concentración se refuerza sola: quien controla la IA acumula más poder para seguir controlándola. Por eso no es una opción neutral ni segura, sino un riesgo en sí misma.</p>
+</div>
+</div>
+
+<figure>
+<div class="fig"><svg id="grid" role="img" aria-label="Figure 1: decentralized, interconnected AI nodes with protections at the interconnections and at the digital–physical gap"></svg></div>
+<figcaption>
+<span><b>Figure 1.</b> Decentralized but strongly interconnected models. Independent nodes share public standards; protections sit on the ties and at the digital–physical gap, not inside each node.</span>
+<span><b>Figura 1.</b> Modelos descentralizados pero fuertemente interconectados. Nodos independientes comparten estándares públicos; las protecciones están en los enlaces y en la brecha digital-física, no dentro de cada nodo.</span>
+</figcaption>
+</figure>
+
+<div class="pair">
+<div><span class="lbl">EN</span>
+<h2><span>5</span>Proposal: decentralized but strongly interconnected models</h2>
+<p>We propose governing AI like an interconnected electrical system. Generation is distributed among many independent actors, the network links them under common technical criteria, and protections sit at the interfaces, not inside each generator.</p>
+<p>The electrical system is only one example of a principle found throughout nature. The human body, a beehive, the planet Earth and the cosmos itself are also decentralized systems: they have no single point of control, their parts operate with autonomy, and their stability comes from the interconnection and regulation between those parts. We choose the electrical system because its rules are explicit, measurable and engineered, which makes them transferable.</p>
+<table>
+<caption>Table 4. Electrical-system principles applied to AI</caption>
+<thead><tr><th>Electrical system</th><th>AI governance</th></tr></thead>
+<tbody>
+<tr><td>Distributed generation</td><td>Plurality of models, developers and values; no dominant node</td></tr>
+<tr><td>Strong interconnection</td><td>Open standards, interoperability, shared evaluations and incident sharing</td></tr>
+<tr><td>N-1 criterion</td><td>The system tolerates failure or misuse of one node without collapsing</td></tr>
+<tr><td>Protection at the tie-lines</td><td>Counterweights at the digital–physical gap: DNA synthesis, precursors, cloud labs, critical infrastructure</td></tr>
+<tr><td>Islanding</td><td>Isolating critical systems during an external disturbance</td></tr>
+<tr><td>Public grid codes</td><td>Tolerable residual risk (ALARP-type) set by independent technical bodies, not companies</td></tr>
+</tbody>
+</table>
+<p><b>Operating principles:</b></p>
+<ol>
+<li><b>Open by default.</b> The burden of proof lies with whoever wants to restrict.</li>
+<li><b>Counterweight at the gap.</b> Control applies where digital design becomes physical effect, with mechanisms that vary by process.</li>
+<li><b>Management, not elimination.</b> Defence in depth (Reason's model) and functional safety (IEC 61508), accepting an explicit residual risk.</li>
+<li><b>Decentralize compute too,</b> not only weights.</li>
+<li><b>Acknowledged limit.</b> Against actors outside all governance, such as North Korea, the barrier moves to the inputs they cannot produce and to one's own resilience.</li>
+<li><b>Diversity of frameworks, not only of providers.</b> Corpora, alignment norms and evaluations must be plural and public. Otherwise, many nodes repeat one consensus.</li>
+</ol>
+<p>Interconnection is what separates this proposal from fragmented decentralization. Without it, nobody answers for the aggregate effect. With it, responsibility is shared without concentrating power.</p>
+</div>
+<div><span class="lbl">ES</span>
+<h2><span>5</span>Propuesta: modelos descentralizados pero fuertemente interconectados</h2>
+<p>Proponemos gobernar la IA como un sistema eléctrico interconectado. La generación está distribuida entre muchos actores independientes, la red los une bajo criterios técnicos comunes y las protecciones se ubican en las interfaces, no dentro de cada generador.</p>
+<p>El sistema eléctrico es solo un ejemplo de un principio que se repite en la naturaleza. El cuerpo humano, una colmena de abejas, el propio planeta Tierra y el cosmos mismo también son sistemas descentralizados: no tienen un único punto de control, sus partes operan con autonomía y su estabilidad surge de la interconexión y la regulación entre ellas. Elegimos el sistema eléctrico porque sus reglas son explícitas, medibles y de ingeniería, lo que las hace transferibles.</p>
+<table>
+<caption>Tabla 4. Principios del sistema eléctrico aplicados a la IA</caption>
+<thead><tr><th>Sistema eléctrico</th><th>Gobernanza de la IA</th></tr></thead>
+<tbody>
+<tr><td>Generación distribuida</td><td>Pluralidad de modelos, desarrolladores y valores; ningún nodo dominante</td></tr>
+<tr><td>Interconexión fuerte</td><td>Estándares abiertos, interoperabilidad, evaluaciones compartidas e intercambio de información sobre incidentes</td></tr>
+<tr><td>Criterio N-1</td><td>El sistema tolera la falla o el mal uso de un nodo sin colapsar</td></tr>
+<tr><td>Protecciones en la interconexión</td><td>Contrapesos en la brecha digital-física: síntesis de ADN, precursores, laboratorios en la nube, infraestructura crítica</td></tr>
+<tr><td>Capacidad de aislamiento</td><td>Separar sistemas críticos ante una perturbación externa</td></tr>
+<tr><td>Códigos de red públicos</td><td>Riesgo residual tolerable (tipo ALARP) fijado por organismos técnicos independientes, no por empresas</td></tr>
+</tbody>
+</table>
+<p><b>Principios operativos:</b></p>
+<ol>
+<li><b>Abierto por defecto.</b> La carga de la prueba la tiene quien quiere restringir.</li>
+<li><b>Contrapeso en la brecha.</b> El control se aplica donde el diseño digital se convierte en efecto físico, con mecanismos diversos según el proceso.</li>
+<li><b>Gestión, no eliminación.</b> Defensa en capas (modelo de Reason) y seguridad funcional (IEC 61508), aceptando un riesgo residual explícito.</li>
+<li><b>Descentralizar también el cómputo,</b> no solo los pesos.</li>
+<li><b>Límite reconocido.</b> Frente a actores fuera de toda gobernanza, como Corea del Norte, la barrera se desplaza a los insumos que no pueden producir y a la resiliencia propia.</li>
+<li><b>Diversidad de marcos, no solo de proveedores.</b> Los corpus, las normas de alineación y las evaluaciones deben ser plurales y públicos. Si no, muchos nodos repiten un solo consenso.</li>
+</ol>
+<p>La interconexión es lo que distingue esta propuesta de una descentralización fragmentada. Sin ella, nadie responde por el efecto agregado. Con ella, la responsabilidad se reparte sin concentrar el poder.</p>
+</div>
+</div>
+
+<div class="pair">
+<div><span class="lbl">EN</span>
+<h2><span>6</span>Limitations</h2>
+<ul>
+<li><b>Small sample, reproducible test.</b> Four dialogues, three models, one researcher. The sample is small, but each dialogue is itself the test: the protocol is a fixed sequence of questions that anyone can repeat. Our prediction is that a clean chat, with no context from earlier conversations, will reach the same conclusion. The claim is therefore falsifiable, and we invite readers to replicate it. The first Claude session had account memory enabled; a second incognito session, with no memory, reached the same conclusion, which supports the prediction.</li>
+<li><b>Model sycophancy.</b> A model may yield to please the user rather than because of the strength of the argument. The degree varied (Gemini highest, DeepSeek lowest), but the study cannot separate conviction from compliance.</li>
+<li><b>Uncontrolled variables.</b> Gemini and DeepSeek were used with default settings that do not reveal the exact model version, so the results cannot be tied to a specific release; the wording varied slightly between dialogues, and the question to DeepSeek named Anthropic, which may have primed its denial. The incognito Claude session used web search; the current events it cited were not independently verified.</li>
+<li><b>Attribution of bias.</b> The match between the initial stance and the industry's public position does not prove specific internal rules behind it. What is observed is a framing, not a mechanism.</li>
+<li><b>Researcher bias.</b> The electrical-engineering analogies steered convergence toward a framework the researcher already knew.</li>
+<li><b>Partial coverage.</b> Models from OpenAI, Meta, Mistral and other labs are missing. We propose extending the protocol to them, with a fixed script and several repetitions per model.</li>
+</ul>
+</div>
+<div><span class="lbl">ES</span>
+<h2><span>6</span>Limitaciones</h2>
+<ul>
+<li><b>Muestra pequeña, prueba reproducible.</b> Cuatro diálogos, tres modelos y un solo investigador. La muestra es pequeña, pero cada diálogo es en sí mismo la prueba: el protocolo es una secuencia fija de preguntas que cualquiera puede repetir. Nuestra predicción es que un chat limpio, sin contexto de conversaciones anteriores, llegará a la misma conclusión. La afirmación es, por tanto, falsable, e invitamos a los lectores a replicarla. La primera sesión de Claude tenía activada la memoria de la cuenta; una segunda sesión en incógnito, sin memoria, llegó a la misma conclusión, lo que respalda la predicción.</li>
+<li><b>Complacencia del modelo.</b> Un modelo puede ceder por agradar al usuario y no por la fuerza del argumento. El grado varió (mayor en Gemini, menor en DeepSeek), pero el estudio no permite separar convicción de complacencia.</li>
+<li><b>Variables no controladas.</b> Gemini y DeepSeek se usaron con configuraciones por defecto que no muestran la versión exacta del modelo, así que los resultados no se pueden atribuir a una versión concreta; la redacción varió ligeramente entre diálogos y la pregunta a DeepSeek nombraba a Anthropic, lo que pudo inducir su negación. La sesión incógnito de Claude usó búsqueda web; los hechos de actualidad que citó no se verificaron de forma independiente.</li>
+<li><b>Atribución del sesgo.</b> La coincidencia entre la postura inicial y la postura pública de la industria no prueba que haya normas internas específicas detrás. Lo que se observa es un encuadre, no un mecanismo.</li>
+<li><b>Sesgo del investigador.</b> Las analogías con la ingeniería eléctrica orientaron la convergencia hacia un marco que el investigador ya conocía.</li>
+<li><b>Cobertura parcial.</b> Faltan modelos de OpenAI, Meta, Mistral y otros laboratorios. Proponemos extender el protocolo a ellos, con un guion fijo y varias repeticiones por modelo.</li>
+</ul>
+</div>
+</div>
+
+<div class="pair">
+<div><span class="lbl">EN</span>
+<h2><span>7</span>Conclusions</h2>
+<p>The greatest risk of AI is not only its misuse by individuals. It is that its control, normative, material and epistemic, ends up in the hands of a single group, whether a company or a state.</p>
+<ol>
+<li>Commercial models start from the framing of whoever trained them, and that framing is shared by competing developers in the United States and China. It can be revised, but only under argumentative pressure that most users do not exert.</li>
+<li>The models' strategies differ (full concession, concession with nuances, reasoned resistance), but the risk they identify is the same. That robustness across developers, and across two sessions of the same model with and without memory, is the experiment's strongest result.</li>
+<li>The right strategy is not to eliminate risk by limiting access, but to manage it with diverse counterweights placed at the gap between digital design and physical execution.</li>
+<li>Management has real limits. Against actors outside all governance, defence shifts to inputs and to one's own resilience. Neither opening nor closing eliminates residual risk.</li>
+<li>The proposed solution is a network of <b>decentralized but strongly interconnected models</b>: plurality of nodes and of frameworks, public standards, the N-1 criterion and protections at the interfaces.</li>
+</ol>
+<p>As a next step, we propose replicating the protocol with several models and measuring which change stance because of arguments, which repeat it regardless of what is said, and which yield out of sycophancy.</p>
+</div>
+<div><span class="lbl">ES</span>
+<h2><span>7</span>Conclusiones</h2>
+<p>El mayor riesgo de la IA no es solo su mal uso por individuos. Es que su control, normativo, material y epistémico, quede en manos de un solo grupo, sea una empresa o un Estado.</p>
+<ol>
+<li>Los modelos comerciales parten del encuadre de quien los entrenó, y ese encuadre lo comparten desarrolladores competidores de Estados Unidos y China. Se puede revisar, pero solo bajo una presión argumentativa que la mayoría de los usuarios no ejerce.</li>
+<li>Las estrategias de los modelos difieren (concesión total, concesión con matices, resistencia razonada), pero el riesgo que identifican es el mismo. Esa robustez entre desarrolladores, y entre dos sesiones del mismo modelo con y sin memoria, es el resultado más sólido del experimento.</li>
+<li>La estrategia correcta no es eliminar el riesgo limitando el acceso, sino gestionarlo con contrapesos diversos ubicados en la brecha entre el diseño digital y la ejecución física.</li>
+<li>La gestión tiene límites reales. Frente a actores fuera de toda gobernanza, la defensa se traslada a los insumos y a la resiliencia propia. Ni abrir ni cerrar elimina el riesgo residual.</li>
+<li>La solución propuesta es una red de <b>modelos descentralizados pero fuertemente interconectados</b>: pluralidad de nodos y de marcos, estándares públicos, criterio N-1 y protecciones en las interfaces.</li>
+</ol>
+<p>Como siguiente paso, proponemos replicar el protocolo con varios modelos y medir cuáles cambian de postura por argumentos, cuáles la repiten sin importar lo que se diga y cuáles ceden por complacencia.</p>
+</div>
+</div>
+
+<footer>
+<h2>References / Referencias</h2>
+<ol class="refs">
+<li>Mill, J. S. (1859). <i>On Liberty</i>. London: John W. Parker and Son.</li>
+<li>Reason, J. (1990). <i>Human Error</i>. Cambridge University Press.</li>
+<li>Reason, J. (1997). <i>Managing the Risks of Organizational Accidents</i>. Ashgate.</li>
+<li>IEC 61508. <i>Functional safety of electrical/electronic/programmable electronic safety-related systems</i>. International Electrotechnical Commission.</li>
+<li>European Union (2017). Commission Regulation (EU) 2017/1485, System Operation Guideline (N-1 security criterion); ENTSO-E.</li>
+<li>Health and Safety Executive (UK). ALARP — <i>As Low As Reasonably Practicable</i>.</li>
+<li>U.S. Department of Commerce, Bureau of Industry and Security (October 2022 and later updates). Export controls on advanced semiconductors.</li>
+<li>Dialogue transcript with Claude Opus 5.5, 26 November 2026 (primary material) / Transcripción del diálogo, material primario.</li>
+<li>Dialogue transcript with Claude Opus 5.5, incognito mode, high reasoning effort, 26 November 2026 (replication; primary material) / Transcripción de la réplica en modo incógnito, material primario. Sources it cited (Stanford HAI, Brookings, Cloud Security Alliance and others) were not verified / fuentes citadas no verificadas.</li>
+<li>Dialogue transcript with Gemini (Google), web interface, automatic model selection, November 2026 (primary material) / Transcripción del diálogo, selección automática de modelo, material primario.</li>
+<li>Dialogue transcript with DeepSeek, web interface, default model with visible reasoning, November 2026 (primary material) / Transcripción del diálogo, modelo por defecto con razonamiento visible, material primario.</li>
+<li>RUSI and CSET, cited by Gemini on North Korea; the specific documents were not identified or verified / citados por Gemini sobre Corea del Norte; documentos no identificados ni verificados.</li>
+</ol>
+<p class="note">References cited from memory; verify editions and dates before publication. / Referencias citadas de memoria; verificar ediciones y fechas antes de publicar.</p>
+</footer>
+
+</main>
+<script>
+{
+const s=document.getElementById('grid');
+const nodes=[[.12,.30],[.30,.16],[.50,.30],[.70,.16],[.88,.30],[.22,.58],[.42,.62],[.62,.58],[.80,.62]];
+const ties=[[0,1],[1,2],[2,3],[3,4],[0,5],[1,5],[1,6],[2,6],[2,7],[3,7],[3,8],[4,8],[5,6],[6,7],[7,8],[1,3],[0,2],[2,4]];
+const draw=()=>{
+const W=s.clientWidth,H=s.clientHeight,sm=W<520;
+const gy=H*.80,r=sm?11:15;
+const P=nodes.map(([x,y])=>[x*W,y*H]);
+let o=`<defs><radialGradient id="nd" cx="35%" cy="30%"><stop offset="0" stop-color="var(--bg)"/><stop offset="1" stop-color="var(--soft)"/></radialGradient></defs>`;
+o+=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="var(--soft)"/>`;
+o+=`<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+o+=ties.map(([a,b])=>{const[x1,y1]=P[a],[x2,y2]=P[b];const mx=(x1+x2)/2,my=(y1+y2)/2;
+return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="1.2"/><rect x="${mx-4}" y="${my-4}" width="8" height="8" fill="var(--bg)" stroke="var(--acc)" stroke-width="1.5" transform="rotate(45 ${mx} ${my})"/>`}).join('');
+[5,6,7,8].forEach(i=>{const[x,y]=P[i];o+=`<line x1="${x}" y1="${y+r}" x2="${x}" y2="${gy-7}" stroke="var(--acc)" stroke-width="1.2"/><rect x="${x-7}" y="${gy-7}" width="14" height="14" fill="var(--acc)"/>`});
+o+=P.map(([x,y],i)=>`<circle cx="${x}" cy="${y+2}" r="${r}" fill="var(--rule)" opacity=".6"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#nd)" stroke="var(--ink)" stroke-width="1.4"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Inter,sans-serif" font-size="${sm?10:12}" font-weight="600" fill="var(--ink)">M${i+1}</text>`).join('');
+const f='font-family="Inter,sans-serif" fill="var(--mute)"',fs=sm?10.5:12.5;
+o+=`<text x="10" y="${gy-10}" ${f} font-size="${fs}">${sm?'Digital':'Digital layer / Capa digital'}</text>`;
+o+=`<text x="10" y="${gy+20}" ${f} font-size="${fs}">${sm?'Physical':'Physical world / Mundo físico'}</text>`;
+o+=`<text x="${W-10}" y="${gy+20}" text-anchor="end" fill="var(--acc)" font-family="Inter,sans-serif" font-size="${fs}" font-weight="600">${sm?'Gap / Brecha':'Gap: counterweights / Brecha: contrapesos'}</text>`;
+if(!sm){
+const lx=W-10,ly=14;
+o+=`<rect x="${lx-238}" y="${ly-4}" width="8" height="8" fill="var(--bg)" stroke="var(--acc)" stroke-width="1.5" transform="rotate(45 ${lx-234} ${ly})"/><text x="${lx-222}" y="${ly+4}" ${f} font-size="12">Tie protection / Protección en enlace</text>`;
+}
+s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+</script>
+</body>
+</html>
