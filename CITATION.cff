@@ -3,9 +3,10 @@ message: "If you use or cite this work, please cite it as below."
 title: "From centralized control to an interconnected network: a dialectical experiment with three language models on AI governance"
 type: dataset
 authors:
-  - family-names: "Cornejo Guzmán"
-    given-names: "Alan Christopher"
+  - family-names: "C"
+    given-names: "A"
 date-released: 2026-11-26
+doi: 10.5281/zenodo.24572099
 license: CC-BY-4.0
 repository-code: "https://github.com/alnitak-cosm/decentralized-ai-governance-experiment"
 keywords:
