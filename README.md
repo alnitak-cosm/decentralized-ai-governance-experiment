@@ -57,7 +57,7 @@ Gobernanza de la IA · descentralización · pesos abiertos · gestión de riesg
 
 ## How to cite / Cómo citar
 
- A. C. (2026). *From centralized control to an interconnected network: a dialectical experiment with three language models on AI governance* [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.24572099
+AC (2026). *From centralized control to an interconnected network: a dialectical experiment with three language models on AI governance* [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.24572099
 
 See also [`CITATION.cff`](CITATION.cff).
 
